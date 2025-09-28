@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="es" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Sistema de Contactos</title>
+
+    <!-- Bootstrap & Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet" />
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet" />
+</head>
+<body class="bg-light">
+
+<!-- Navbar -->
+<nav class="navbar navbar-expand-lg navbar-dark bg-primary shadow-sm">
+    <div class="container-fluid">
+        <a class="navbar-brand fw-bold" href="#">📒 Sistema de Contactos</a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse"
+                data-bs-target="#navbarNav" aria-controls="navbarNav"
+                aria-expanded="false" aria-label="Menú de navegación">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+        <div class="collapse navbar-collapse justify-content-end" id="navbarNav">
+            <ul class="navbar-nav">
+                <li class="nav-item">
+                    <a class="nav-link active" aria-current="page" href="/">
+                        <i class="bi bi-house-door-fill"></i> Inicio
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <!-- Abrir modal Agregar -->
+                    <a class="nav-link" href="#" data-bs-toggle="modal" data-bs-target="#modalAgregar">
+                        <i class="bi bi-person-plus-fill"></i> Agregar Cliente
+                    </a>
+                </li>
+            </ul>
+        </div>
+    </div>
+</nav>
+
+<!-- Tabla de contactos -->
+<div class="container mt-4">
+    <h3 class="text-center mb-4">Lista de Contactos</h3>
+
+    <div class="table-responsive shadow-sm rounded">
+        <table class="table table-striped table-hover align-middle text-center">
+            <thead class="table-primary">
+            <tr>
+                <th>Id</th>
+                <th>Nombre</th>
+                <th>Celular</th>
+                <th>Email</th>
+                <th>Acciones</th>
+            </tr>
+            </thead>
+            <tbody>
+            <!-- Iteración dinámica -->
+            <tr th:each="contacto : ${contactos}">
+                <td th:text="${contacto.idContacto}"></td>
+                <td th:text="${contacto.nombre}"></td>
+                <td th:text="${contacto.celular}"></td>
+                <td th:text="${contacto.email}"></td>
+                <td>
+                    <div class="d-flex justify-content-center gap-2">
+                        <!-- Botón Editar -->
+                        <button type="button"
+                                class="btn btn-warning btn-sm"
+                                data-bs-toggle="modal"
+                                data-bs-target="#modalEditar"
+                                th:attr="data-id=${contacto.idContacto},
+                                         data-nombre=${contacto.nombre},
+                                         data-celular=${contacto.celular},
+                                         data-email=${contacto.email}">
+                            <i class="bi bi-pencil-fill"></i> Editar
+                        </button>
+
+                        <!-- Botón Eliminar -->
+                        <a th:href="@{/eliminar/{id}(id=${contacto.idContacto})}"
+                           class="btn btn-danger btn-sm"
+                           onclick="return confirm('¿Estás seguro de eliminar este contacto?')">
+                            <i class="bi bi-trash-fill"></i> Eliminar
+                        </a>
+                    </div>
+                </td>
+            </tr>
+
+            <!-- Si no hay contactos -->
+            <tr th:if="${#lists.isEmpty(contactos)}">
+                <td colspan="5" class="text-center text-muted">
+                    <i class="bi bi-exclamation-circle"></i> No hay contactos registrados
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Modal Agregar -->
+<div class="modal fade" id="modalAgregar" tabindex="-1" aria-labelledby="modalAgregarLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content shadow-lg">
+            <div class="modal-header bg-primary text-white">
+                <h5 class="modal-title" id="modalAgregarLabel">
+                    <i class="bi bi-person-plus-fill"></i> Agregar Nuevo Contacto
+                </h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <div class="modal-body">
+                <!-- Form AGREGAR -->
+                <form th:action="@{/agregar}" th:object="${contacto}" method="post" novalidate>
+                    <div class="mb-3">
+                        <label for="add-nombre" class="form-label">Nombre</label>
+                        <input type="text" class="form-control" id="add-nombre" th:field="*{nombre}" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="add-celular" class="form-label">Celular</label>
+                        <input type="tel" class="form-control" id="add-celular" th:field="*{celular}"
+                               pattern="[0-9]{10}" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="add-email" class="form-label">Email</label>
+                        <input type="email" class="form-control" id="add-email" th:field="*{email}" required>
+                    </div>
+                    <div class="text-end">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                            <i class="bi bi-x-circle"></i> Cancelar
+                        </button>
+                        <button type="submit" class="btn btn-success">
+                            <i class="bi bi-check-circle"></i> Guardar
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Modal Editar -->
+<div class="modal fade" id="modalEditar" tabindex="-1" aria-labelledby="modalEditarLabel" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content shadow-lg">
+            <div class="modal-header bg-warning">
+                <h5 class="modal-title" id="modalEditarLabel">
+                    <i class="bi bi-pencil-fill"></i> Editar Contacto
+                </h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <div class="modal-body">
+                <!-- Form EDITAR (sin th:object, se llena con JS) -->
+                <form th:action="@{/editar}" method="post" novalidate>
+                    <input type="hidden" id="edit-id" name="idContacto">
+
+                    <div class="mb-3">
+                        <label for="edit-nombre" class="form-label">Nombre</label>
+                        <input type="text" class="form-control" id="edit-nombre" name="nombre" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="edit-celular" class="form-label">Celular</label>
+                        <input type="tel" class="form-control" id="edit-celular" name="celular" pattern="[0-9]{10}" required>
+                    </div>
+                    <div class="mb-3">
+                        <label for="edit-email" class="form-label">Email</label>
+                        <input type="email" class="form-control" id="edit-email" name="email" required>
+                    </div>
+                    <div class="text-end">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+                            <i class="bi bi-x-circle"></i> Cancelar
+                        </button>
+                        <button type="submit" class="btn btn-warning">
+                            <i class="bi bi-check-circle"></i> Actualizar
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Bootstrap JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+
+<!-- Validación Bootstrap -->
+<script>
+    (() => {
+        'use strict';
+        const forms = document.querySelectorAll('form');
+        Array.from(forms).forEach(form => {
+            form.addEventListener('submit', evt => {
+                if (!form.checkValidity()) {
+                    evt.preventDefault();
+                    evt.stopPropagation();
+                }
+                form.classList.add('was-validated');
+            }, false);
+        });
+    })();
+</script>
+
+<!-- JS para llenar el modal de edición -->
+<script>
+    const modalEditar = document.getElementById('modalEditar');
+    modalEditar.addEventListener('show.bs.modal', (event) => {
+        const button = event.relatedTarget;
+        const id = button.getAttribute('data-id');
+        const nombre = button.getAttribute('data-nombre');
+        const celular = button.getAttribute('data-celular');
+        const email = button.getAttribute('data-email');
+
+        modalEditar.querySelector('#edit-id').value = id;
+        modalEditar.querySelector('#edit-nombre').value = nombre;
+        modalEditar.querySelector('#edit-celular').value = celular;
+        modalEditar.querySelector('#edit-email').value = email;
+    });
+</script>
+
+</body>
+</html>
